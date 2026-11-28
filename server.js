@@ -1,518 +1,201 @@
-const express = require('express');
+const express = require("express");
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const PORT = process.env.PORT || 8080;
-const ULTRAMSG_INSTANCE_ID = process.env.ULTRAMSG_INSTANCE_ID || '';
-const ULTRAMSG_TOKEN = process.env.ULTRAMSG_TOKEN || '';
+const INSTANCE_ID = process.env.ULTRAMSG_INSTANCE_ID || "instance197753";
+const TOKEN = process.env.ULTRAMSG_TOKEN || "";
 
-// كتالوج الأصناف والأسعار والمرادفات
+// ==========================================
+// قاعدة بيانات أصناف الحبابي الكاملة (107 أصناف)
+// ==========================================
 const CATALOG = [
-  // === البهارات ===
-  {
-    name: 'كبزرة مطحونة',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['كبزره مطحونه', 'كزبره مطحونه', 'كزبرات مطحونه', 'كبزرات مطحونه']
-  },
-  {
-    name: 'كبزرة حبوب',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['كبزره حبوب', 'كزبره حبوب', 'كبزره حب', 'كزبره حب', 'كبزره', 'كزبره', 'كبزرات', 'كزبر']
-  },
-  {
-    name: 'فلفل مطحون',
-    price: 5000,
-    unit: 'كيلو',
-    keywords: ['فلفل مطحون', 'فلفل اسود مطحون', 'فلفل ناعم']
-  },
-  {
-    name: 'فلفل حبوب',
-    price: 5000,
-    unit: 'كيلو',
-    keywords: ['فلفل حبوب', 'فلفل حب', 'فلفل اسود حب', 'فلفل']
-  },
-  {
-    name: 'كمون مطحون',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['كمون مطحون', 'كمون ناعم', 'كمون']
-  },
-  {
-    name: 'بهارات الكبسة',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['بهارات الكبسه', 'بهار الكبسه', 'كبسه', 'بهارات كبسه']
-  },
-  {
-    name: 'بهارات الطبيخ المشكلة',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['بهارات الطبيخ المشكله', 'بهارات طبيخ مشكله', 'طبيخ مشكله', 'بهارات مشكله', 'مشكله', 'بهار مشكل']
-  },
-  {
-    name: 'بهارات المرق الصنعانية (الحبابي)',
-    price: 5000,
-    unit: 'كيلو',
-    keywords: ['بهارات المرق الصنعانيه', 'بهار المرق الصنعاني', 'مرق صنعانيه', 'بهارات المرق', 'مرق الحبابي']
-  },
-  {
-    name: 'كاري',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['كاري', 'بهارات كاري', 'بهار كاري']
-  },
-  {
-    name: 'كركم ذكر رقم واحد',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['كركم ذكر رقم واحد', 'كركم ذكر', 'كركم رقم واحد', 'كركم']
-  },
-  {
-    name: 'بسباس عدني قرون رقم واحد',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['بسباس عدني قرون رقم واحد', 'بسباس عدني قرون', 'بسباس عدني', 'بسباس قرون']
-  },
-  {
-    name: 'قرفة رقم واحد',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['قرفه رقم واحد', 'دارسين رقم واحد']
-  },
-  {
-    name: 'قرفة سيلاني',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['قرفه سيلاني', 'قرفه سيلانيه', 'سيلاني', 'دارسين سيلاني']
-  },
-  {
-    name: 'زنجبيل حبوب هندي رقم واحد',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['زنجبيل حبوب هندي رقم واحد', 'زنجبيل حبوب هندي', 'زنجبيل حب هندي', 'زنجبيل هندي', 'زنجبيل حبوب']
-  },
-  {
-    name: 'زنجبيل مطحون',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['زنجبيل مطحون', 'زنجبيل ناعم', 'زنجبيل']
-  },
-  {
-    name: 'قرفة مطحونة',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['قرفه مطحونه', 'قرفه ناعمه', 'قرفه', 'دارسين']
-  },
-  {
-    name: 'زعتر مطحون / ورق',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['زعتر مطحون', 'زعتر ورق', 'زعتر بري', 'زعتر']
-  },
-  {
-    name: 'ثومة مطحونة',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['ثومه مطحونه', 'ثوم مطحون', 'ثومه بودره', 'ثوم بودره', 'ثومه', 'ثوم']
-  },
-  {
-    name: 'بابريكا',
-    price: 3000,
-    unit: 'كيلو',
-    keywords: ['بابريكا', 'فلفل احمر حلو', 'بابريكا مطحونه']
-  },
-  {
-    name: 'بسباس حبشي (بهارات الزقني)',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['بسباس حبشي', 'بهارات الزقني', 'بهار الزقني', 'الزقني', 'زقني']
-  },
-  {
-    name: 'بسباس مكسيكي رقم اثنين',
-    price: 4000,
-    unit: 'كيلو',
-    keywords: ['بسباس مكسيكي رقم اثنين', 'بسباس مكسيكي رقم 2', 'مكسيكي رقم اثنين', 'مكسيكي رقم 2', 'مكسيكي 2']
-  },
-  {
-    name: 'بسباس مكسيكي',
-    price: 5000,
-    unit: 'كيلو',
-    keywords: ['بسباس مكسيكي', 'مكسيكي']
-  },
+  // --- 1. البقوليات والحبوب ---
+  { id: "red_lentils", name: "عدس أحمر", unitLabel: "كيلو", price: 900, keywords: ["عدس احمر", "عدس أحمر", "عدس"] },
+  { id: "black_lentils_local", name: "بلسن أسود بلدي", unitLabel: "كيلو", price: 1200, keywords: ["بلسن اسود بلدي", "بلسن أسود بلدي", "بلسن بلدي"] },
+  { id: "black_lentils", name: "بلسن أسود", unitLabel: "كيلو", price: 800, keywords: ["بلسن اسود", "بلسن أسود"] },
+  { id: "chickpeas", name: "حمص", unitLabel: "كيلو", price: 1000, keywords: ["حمص"] },
+  { id: "local_peas", name: "عتر بلدي", unitLabel: "كيلو", price: 1800, keywords: ["عتر بلدي"] },
+  { id: "imported_peas", name: "عتر خارجي", unitLabel: "كيلو", price: 800, keywords: ["عتر خارجي", "عتر"] },
+  { id: "barley_grains", name: "شعير حب", unitLabel: "كيلو", price: 600, keywords: ["شعير حب", "شعير"] },
+  { id: "green_beans", name: "فاصوليا خضراء", unitLabel: "كيلو", price: 800, keywords: ["فاصوليا خضراء", "فاصوليا خضرا"] },
+  { id: "white_beans", name: "فاصوليا بيضاء", unitLabel: "كيلو", price: 900, keywords: ["فاصوليا بيضاء", "فاصوليا بيضا"] },
+  { id: "red_beans_raksha", name: "فاصوليا حمراء ركشة صيني رقم واحد", unitLabel: "كيلو", price: 1100, keywords: ["فاصوليا حمراء ركشة صيني رقم واحد", "فاصوليا حمراء", "فاصوليا ركشة", "فاصوليا صيني"] },
+  { id: "egyptian_beans", name: "فاصوليا مصري", unitLabel: "كيلو", price: 1200, keywords: ["فاصوليا مصري"] },
+  { id: "regular_beans", name: "فاصوليا", unitLabel: "كيلو", price: 800, keywords: ["فاصوليا"] },
+  { id: "imported_fava", name: "فول خارجي", unitLabel: "كيلو", price: 900, keywords: ["فول خارجي"] },
+  { id: "crushed_fava", name: "فول مجروش", unitLabel: "كيلو", price: 800, keywords: ["فول مجروش"] },
+  { id: "local_fava", name: "فول بلدي", unitLabel: "كيلو", price: 900, keywords: ["فول بلدي", "فول"] },
+  { id: "dal", name: "دال", unitLabel: "كيلو", price: 600, keywords: ["دال"] },
+  { id: "local_dajra", name: "دجرة بلدي", unitLabel: "كيلو", price: 1000, keywords: ["دجرة بلدي", "دجرة"] },
+  { id: "millet_grains", name: "دخن حبوب", unitLabel: "كيلو", price: 600, keywords: ["دخن حبوب", "دخن حب"] },
+  { id: "white_corn_grains", name: "ذرة بيضاء حبوب", unitLabel: "كيلو", price: 600, keywords: ["ذرة بيضاء حبوب", "ذرة بيضاء", "ذرة حبوب"] },
 
-  // === البقوليات والحبوب ===
-  {
-    name: 'عتر بلدي',
-    price: 1800,
-    unit: 'كيلو',
-    keywords: ['عتر بلدي']
-  },
-  {
-    name: 'عتر',
-    price: 800,
-    unit: 'كيلو',
-    keywords: ['عتر']
-  },
-  {
-    name: 'بازاليا مجروشة خضراء',
-    price: 800,
-    unit: 'كيلو',
-    keywords: ['بازاليا مجروشه خضراء', 'بازاليا مجروشه', 'بازلاء مجروشه']
-  },
-  {
-    name: 'بازاليا',
-    price: 800,
-    unit: 'كيلو',
-    keywords: ['بازاليا', 'بازلاء', 'بسله']
-  },
-  {
-    name: 'حمص',
-    price: 1000,
-    unit: 'كيلو',
-    keywords: ['حمص حب', 'حمص']
-  },
-  {
-    name: 'عدس أحمر',
-    price: 900,
-    unit: 'كيلو',
-    keywords: ['عدس احمر', 'عدس اصفر', 'عدس مجروش']
-  },
-  {
-    name: 'عدس أسود',
-    price: 800,
-    unit: 'كيلو',
-    keywords: ['عدس اسود', 'عدس حب', 'عدس']
-  },
-  {
-    name: 'شعير حبوب',
-    price: 600,
-    unit: 'كيلو',
-    keywords: ['شعير حبوب', 'شعير حب', 'شعير']
-  },
-  {
-    name: 'فول خارجي',
-    price: 900,
-    unit: 'كيلو',
-    keywords: ['فول خارجي', 'فول مستورد']
-  },
-  {
-    name: 'فول مجروش',
-    price: 800,
-    unit: 'كيلو',
-    keywords: ['فول مجروش']
-  },
-  {
-    name: 'فول بلدي',
-    price: 900,
-    unit: 'كيلو',
-    keywords: ['فول بلدي', 'فول']
-  },
-  {
-    name: 'ذرة',
-    price: 600,
-    unit: 'كيلو',
-    keywords: ['ذره', 'ذره بيضاء', 'ذره صفراء', 'ذره حب']
-  },
-  {
-    name: 'بلسن مطحون',
-    price: 1000,
-    unit: 'كيلو',
-    keywords: ['بلسن مطحون', 'دقيق بلسن']
-  },
-  {
-    name: 'بلسن بلدي',
-    price: 1200,
-    unit: 'كيلو',
-    keywords: ['بلسن بلدي', 'بلسن']
-  },
-  {
-    name: 'فاصوليا بيضاء مصري',
-    price: 1200,
-    unit: 'كيلو',
-    keywords: ['فاصوليا بيضاء مصري', 'فاصوليا بيضاء مصريه', 'فاصوليا مصري']
-  },
-  {
-    name: 'فاصوليا بيضاء',
-    price: 900,
-    unit: 'كيلو',
-    keywords: ['فاصوليا بيضاء', 'فاصوليا بيضا', 'فاصوليا']
-  },
-  {
-    name: 'فاصوليا حمراء',
-    price: 1100,
-    unit: 'كيلو',
-    keywords: ['فاصوليا حمراء', 'فاصوليا حمرا']
-  },
-  {
-    name: 'دجر بلدي',
-    price: 1000,
-    unit: 'كيلو',
-    keywords: ['دجر بلدي', 'دجر', 'لوبيا']
-  },
+  // --- 2. المشمعات والأكياس والأقلاص ومستلزمات التغليف ---
+  { id: "bags_kawat", name: "مشمعات كوات", unitLabel: "ربطة", price: 1200, keywords: ["مشمعات كوات", "مشمع كوات"] },
+  { id: "trash_bags", name: "مشمعات قمامة", unitLabel: "ربطة", price: 300, keywords: ["مشمعات قمامة", "مشمع قمامة", "اكياس قمامة"] },
+  { id: "thermal_bags_8", name: "مشمعات رقم 8 حراري", unitLabel: "ربطة", price: 300, keywords: ["مشمعات رقم 8 حراري", "مشمعات 8 حراري", "مشمع رقم 8"] },
+  { id: "thermal_bags_6", name: "مشمع حراري رقم 6", unitLabel: "ربطة", price: 300, keywords: ["مشمع حراري رقم 6", "مشمعات رقم 6", "مشمع 6"] },
+  { id: "thermal_bags_5", name: "مشمع حراري رقم 5", unitLabel: "ربطة", price: 300, keywords: ["مشمع حراري رقم 5", "مشمعات رقم 5", "مشمع 5"] },
+  { id: "carrier_bag_8", name: "علاقي رقم 8", unitLabel: "ربطة", price: 300, keywords: ["علاقي رقم 8", "علاقي 8"] },
+  { id: "carrier_bag_9", name: "علاقي رقم 9", unitLabel: "ربطة", price: 400, keywords: ["علاقي رقم 9", "علاقي 9"] },
+  { id: "carrier_bag_10_5", name: "علاقي رقم 10.5", unitLabel: "ربطة", price: 500, keywords: ["علاقي رقم 10.5", "علاقي 10.5"] },
+  { id: "carrier_bag_11", name: "علاقي رقم 11", unitLabel: "ربطة", price: 500, keywords: ["علاقي رقم 11", "علاقي 11"] },
+  { id: "paper_cups_7", name: "أقلاص كرتوني رقم 7", unitLabel: "ربطة", price: 500, keywords: ["أقلاص كرتوني رقم 7", "اقلاص كرتوني رقم 7", "اقلاص 7"] },
+  { id: "paper_cups_5", name: "أقلاص كرتوني رقم 5", unitLabel: "ربطة", price: 400, keywords: ["أقلاص كرتوني رقم 5", "اقلاص كرتوني رقم 5", "اقلاص 5"] },
+  { id: "foil_falcon", name: "قصدير فالكون", unitLabel: "حبة", price: 2000, keywords: ["قصدير فالكون"] },
+  { id: "foil_target_250", name: "قصدير تارجت 250 متر", unitLabel: "حبة", price: 9500, keywords: ["قصدير تارجت 250 متر", "قصدير تارجت 250"] },
+  { id: "foil_target_150", name: "قصدير تارجت 150 متر", unitLabel: "حبة", price: 6500, keywords: ["قصدير تارجت 150 متر", "قصدير تارجت 150"] },
+  { id: "foil_target_small", name: "قصدير تارجت الصغير", unitLabel: "حبة", price: 700, keywords: ["قصدير تارجت الصغير", "قصدير تارجت صغير"] },
+  { id: "cling_film_large", name: "رول شفاف كبير", unitLabel: "حبة", price: 2000, keywords: ["رول شفاف كبير", "رول شفاف"] },
+  { id: "butter_paper", name: "ورق الزبدة", unitLabel: "حبة", price: 1000, keywords: ["ورق الزبدة", "ورق زبدة"] },
 
-  // === المطحونات والمواد الغذائية ===
-  {
-    name: 'تونفاش',
-    price: 1000,
-    unit: 'كيلو',
-    keywords: ['تونفاش']
-  },
-  {
-    name: 'سميد',
-    price: 1000,
-    unit: 'كيلو',
-    keywords: ['سميد ناعم', 'سميد خشن', 'سميد']
-  },
-  {
-    name: 'سكر مطحون',
-    price: 700,
-    unit: 'كيلو',
-    keywords: ['سكر مطحون', 'سكر ناعم', 'سكر بودره']
-  },
-  {
-    name: 'نشاء',
-    price: 600,
-    unit: 'كيلو',
-    keywords: ['نشاء', 'نشا ذره', 'نشا']
-  },
-  {
-    name: 'دخن',
-    price: 700,
-    unit: 'كيلو',
-    keywords: ['دخن']
-  },
-  {
-    name: 'رومي',
-    price: 600,
-    unit: 'كيلو',
-    keywords: ['رومي']
-  },
+  // --- 3. المنظفات ومواد التنظيف والعناية ---
+  { id: "soap_jif", name: "صابون جيف درزن في 6 حبات", unitLabel: "درزن", price: 900, keywords: ["صابون جيف درزن في 6 حبات", "صابون جيف"] },
+  { id: "soap_naseem", name: "صابون نسيم درزن في 6 حبات", unitLabel: "درزن", price: 900, keywords: ["صابون نسيم درزن في 6 حبات", "صابون نسيم"] },
+  { id: "clorox", name: "كلوركس", unitLabel: "حبة", price: 400, keywords: ["كلوركس"] },
+  { id: "flash_small", name: "فلاش صغير", unitLabel: "حبة", price: 1000, keywords: ["فلاش صغير"] },
+  { id: "flash_large", name: "فلاش كبير", unitLabel: "حبة", price: 1500, keywords: ["فلاش كبير"] },
+  { id: "flash_blue", name: "فلاش أزرق", unitLabel: "حبة", price: 1200, keywords: ["فلاش أزرق", "فلاش ازرق"] },
+  { id: "cleaner_clean", name: "منظف كلين", unitLabel: "حبة", price: 1200, keywords: ["منظف كلين", "كلين"] },
+  { id: "hair_cream_chinese", name: "كريم الشعر الصيني درجة أولى", unitLabel: "حبة", price: 1000, keywords: ["كريم الشعر الصيني درجة أولى", "كريم الشعر الصيني", "كريم الشعر"] },
 
-  // === الخل والشاهي والحليب والشعيرية والتونة ===
-  {
-    name: 'خل لتر',
-    price: 500,
-    unit: 'لتر',
-    keywords: ['خل لتر', 'لتر خل', 'خل ابيض لتر', 'خل اسود لتر']
-  },
-  {
-    name: 'خل حبة',
-    price: 300,
-    unit: 'حبة',
-    keywords: ['خل ابيض', 'خل اسود', 'خل فلورا', 'فلورا', 'خل']
-  },
-  {
-    name: 'شاهي أخضر ليبتون (100 حبة)',
-    price: 1500,
-    unit: 'عبوة',
-    keywords: ['شاهي اخضر ليبتون', 'شاي اخضر ليبتون', 'اخضر ليبتون', 'ليبتون اخضر']
-  },
-  {
-    name: 'شاهي أسود ليبتون (100 حبة)',
-    price: 1500,
-    unit: 'عبوة',
-    keywords: ['شاهي اسود ليبتون', 'شاي اسود ليبتون', 'ليبتون']
-  },
-  {
-    name: 'شاهي أخضر بالكيلو',
-    price: 5000,
-    unit: 'كيلو',
-    keywords: ['شاهي اخضر بالكيلو', 'شاي اخضر بالكيلو', 'شاهي اخضر', 'شاي اخضر']
-  },
-  {
-    name: 'شاهي الكبوس نص كيلو',
-    price: 1600,
-    unit: 'عبوة',
-    keywords: ['شاهي الكبوس نص كيلو', 'شاي الكبوس نص كيلو', 'الكبوس نص كيلو', 'نص كيلو كبوس', 'كبوس نص']
-  },
-  {
-    name: 'شاهي الكبوس ربع كيلو',
-    price: 800,
-    unit: 'عبوة',
-    keywords: ['شاهي الكبوس ربع كيلو', 'شاي الكبوس ربع كيلو', 'الكبوس ربع كيلو', 'ربع كيلو كبوس', 'الكبوس', 'كبوس', 'شاي كبوس', 'شاهي كبوس']
-  },
-  {
-    name: 'حليب بيبي 500 جرام',
-    price: 500,
-    unit: 'عبوة',
-    keywords: ['حليب بيبي 500', 'حليب بيبي ابو 500', 'حليب 500 جرام', 'حليب 500']
-  },
-  {
-    name: 'حليب بيبي 260 جرام',
-    price: 300,
-    unit: 'عبوة',
-    keywords: ['حليب بيبي 260', 'حليب بيبي ابو 260', 'حليب 260 جرام', 'حليب 260', 'حليب بيبي', 'حليب']
-  },
-  {
-    name: 'شعيرية المائدة',
-    price: 200,
-    unit: 'عبوة',
-    keywords: ['شعيريه المائده', 'شعريه المائده', 'المائده']
-  },
-  {
-    name: 'شعيرية العائلة',
-    price: 200,
-    unit: 'عبوة',
-    keywords: ['شعيريه العائله', 'شعريه العائله', 'العائله']
-  },
-  {
-    name: 'شعيرية الحقوق كبيرة',
-    price: 300,
-    unit: 'عبوة',
-    keywords: ['شعيريه الحقوق كبيره', 'شعريه الحقوق كبيره', 'الحقوق كبيره']
-  },
-  {
-    name: 'شعيرية الحقوق صغيرة',
-    price: 200,
-    unit: 'عبوة',
-    keywords: ['شعيريه الحقوق صغيره', 'شعريه الحقوق صغيره', 'الحقوق صغيره', 'شعيريه الحقوق', 'شعريه الحقوق']
-  },
-  {
-    name: 'شعيرية السبع سنبلات',
-    price: 300,
-    unit: 'عبوة',
-    keywords: ['شعيريه السبع سنبلات', 'شعريه السبع سنبلات', 'السبع سنبلات', 'سبع سنبلات', 'سنبلات', 'شعيريه', 'شعريه']
-  },
-  {
-    name: 'تونة حضوة',
-    price: 700,
-    unit: 'حبة',
-    keywords: ['تونه حضوه', 'حضوه']
-  },
-  {
-    name: 'تونة الأمراء كبير',
-    price: 800,
-    unit: 'حبة',
-    keywords: ['تونه الامراء كبير', 'الامراء كبير']
-  },
-  {
-    name: 'تونة الأمراء صغير',
-    price: 450,
-    unit: 'حبة',
-    keywords: ['تونه الامراء صغير', 'الامراء صغير', 'تونه الامراء', 'الامراء']
-  },
-  {
-    name: 'تونة التاكون',
-    price: 350,
-    unit: 'حبة',
-    keywords: ['تونه التاكون', 'التاكون', 'تاكون']
-  },
-  {
-    name: 'تونة خليج عدن',
-    price: 300,
-    unit: 'حبة',
-    keywords: ['تونه خليج عدن', 'خليج عدن']
-  },
-  {
-    name: 'تونة الراقي',
-    price: 500,
-    unit: 'حبة',
-    keywords: ['تونه الراقي', 'الراقي', 'راقي']
-  },
-  {
-    name: 'تونة الغويزي كبير',
-    price: 1000,
-    unit: 'حبة',
-    keywords: ['تونه الغويزي كبير', 'تونه الغويزي', 'الغويزي كبير', 'الغويزي']
-  },
+  // --- 4. المكرونات والصوصات والزيوت والمعلبات ---
+  { id: "pasta_alaila_200", name: "مكرونة العائلة 200 جرام مقطعة", unitLabel: "حبة", price: 200, keywords: ["مكرونة العائلة 200 جرام مقطعة", "مكرونة العائلة"] },
+  { id: "pasta_ligador_400", name: "مكرونة ليجادور مقطعة 400 جرام", unitLabel: "حبة", price: 400, keywords: ["مكرونة ليجادور مقطعة 400 جرام", "مكرونة ليجادور"] },
+  { id: "pasta_7_spikes", name: "مكرونة السبع سنبلات مقطعة", unitLabel: "حبة", price: 300, keywords: ["مكرونة السبع سنبلات مقطعة", "مكرونة السبع سنبلات"] },
+  { id: "hot_sauce_gloria", name: "شطة دبات جلوريا", unitLabel: "دبة", price: 3500, keywords: ["شطة دبات جلوريا", "شطة جلوريا"] },
+  { id: "ketchup_gloria", name: "كاتشب دبات جلوريا", unitLabel: "دبة", price: 3500, keywords: ["كاتشب دبات جلوريا", "كاتشب جلوريا"] },
+  { id: "ketchup_hot_alwafa", name: "كاتشب شطة الوفاء دبات", unitLabel: "دبة", price: 2700, keywords: ["كاتشب شطة الوفاء دبات", "كاتشب شطة الوفاء"] },
+  { id: "ketchup_alwafa", name: "كاتشب الوفاء دبات", unitLabel: "دبة", price: 2700, keywords: ["كاتشب الوفاء دبات", "كاتشب الوفاء"] },
+  { id: "mayo_hayat_gallon", name: "مايونيز حياة جالون", unitLabel: "جالون", price: 3800, keywords: ["مايونيز حياة جالون", "مايونيز جالون"] },
+  { id: "mayo_small", name: "مايونيز صغير", unitLabel: "حبة", price: 500, keywords: ["مايونيز صغير"] },
+  { id: "mayo_medium", name: "مايونيز وسط", unitLabel: "حبة", price: 1500, keywords: ["مايونيز وسط"] },
+  { id: "mango_pulp_large", name: "لب المانجو علب عبوة كبير", unitLabel: "علبة", price: 2300, keywords: ["لب المانجو علب عبوة كبير", "لب المانجو علب", "لب المانجو"] },
+  { id: "corn_can_large", name: "ذرة علب الحجم الكبير", unitLabel: "علبة", price: 600, keywords: ["ذرة علب الحجم الكبير", "ذرة علب كبير"] },
+  { id: "corn_can_small", name: "ذرة علب الحجم الصغير", unitLabel: "علبة", price: 400, keywords: ["ذرة علب الحجم الصغير", "ذرة علب صغير"] },
+  { id: "olive_oil_rs_1l", name: "زيت زيتون آر إس أبو لتر (سعر العرض)", unitLabel: "عبوة", price: 7000, keywords: ["زيت زيتون آر إس أبو لتر", "زيت زيتون ار اس لتر", "زيت زيتون آر إس لتر"] },
+  { id: "olive_oil_rs_250", name: "زيت زيتون آر إس 250 مل", unitLabel: "عبوة", price: 2300, keywords: ["زيت زيتون آر إس 250 مل", "زيت زيتون ار اس 250", "زيت زيتون آر إس 250"] },
+  { id: "olive_oil_qahraman_250", name: "زيت زيتون قهرمان 250 مل", unitLabel: "عبوة", price: 2200, keywords: ["زيت زيتون قهرمان 250 مل", "زيت زيتون قهرمان 250", "زيت زيتون قهرمان"] },
+  { id: "yeast_angel_large", name: "خميرة الملاك كبير", unitLabel: "حبة", price: 900, keywords: ["خميرة الملاك كبير", "خميرة الملاك"] },
+  { id: "yeast_tulip", name: "خميرة توليب", unitLabel: "حبة", price: 1300, keywords: ["خميرة توليب"] },
+  { id: "moto_large", name: "موتو كبير", unitLabel: "حبة", price: 1300, keywords: ["موتو كبير", "موتو"] },
 
-  // === أصناف بانتظار تحديد السعر ===
-  { name: 'الزر', price: 0, unit: 'كيلو', keywords: ['الزر', 'زر'] },
-  { name: 'الهيل', price: 0, unit: 'كيلو', keywords: ['الهيل', 'هيل'] },
-  { name: 'الشوفان', price: 0, unit: 'كيلو', keywords: ['الشوفان', 'شوفان'] },
-  { name: 'الكركديه', price: 0, unit: 'كيلو', keywords: ['الكركديه', 'كركديه', 'كركديه'] },
-  { name: 'جوز الهند', price: 0, unit: 'كيلو', keywords: ['جوز الهند', 'نارجيل'] },
-  { name: 'سمسم أسود', price: 0, unit: 'كيلو', keywords: ['سمسم اسود'] },
-  { name: 'سمسم أبيض', price: 0, unit: 'كيلو', keywords: ['سمسم ابيض'] },
-  { name: 'سمسم محمص', price: 0, unit: 'كيلو', keywords: ['سمسم محمص', 'سمسم'] }
+  // --- 5. الألبان والأجبان والقشطة ---
+  { id: "milk_kilo", name: "كيلو حليب", unitLabel: "كيلو", price: 2000, keywords: ["كيلو حليب", "حليب بالكيلو", "حليب كيلو"] },
+  { id: "milk_anchor_900", name: "حليب أنكور 900 جرام", unitLabel: "عبوة", price: 4000, keywords: ["حليب أنكور 900 جرام", "حليب انكور 900", "حليب أنكور"] },
+  { id: "milk_nono_900", name: "حليب نونو 900 جرام", unitLabel: "عبوة", price: 4200, keywords: ["حليب نونو 900 جرام", "حليب نونو 900"] },
+  { id: "milk_nono_230", name: "حليب نونو 230 جرام", unitLabel: "عبوة", price: 1100, keywords: ["حليب نونو 230 جرام", "حليب نونو 230"] },
+  { id: "milk_condensed", name: "حليب مكثف", unitLabel: "علبة", price: 700, keywords: ["حليب مكثف"] },
+  { id: "milk_mumtaz_large", name: "حليب ممتاز كبير", unitLabel: "علبة", price: 500, keywords: ["حليب ممتاز كبير"] },
+  { id: "milk_mumtaz_small", name: "حليب ممتاز صغير", unitLabel: "علبة", price: 250, keywords: ["حليب ممتاز صغير"] },
+  { id: "qishta_almithali", name: "قشطة المثالي", unitLabel: "علبة", price: 300, keywords: ["قشطة المثالي", "قشطة مثالي"] },
+  { id: "cheese_salem_cheddar", name: "جبنة سالم شيدر", unitLabel: "علبة", price: 850, keywords: ["جبنة سالم شيدر", "جبن سالم شيدر"] },
+  { id: "cheese_salem", name: "جبنة سالم", unitLabel: "علبة", price: 1100, keywords: ["جبنة سالم", "جبن سالم"] },
+  { id: "cheese_pride", name: "جبنة برايد", unitLabel: "علبة", price: 800, keywords: ["جبنة برايد", "جبن برايد"] },
+  { id: "cheese_labanita", name: "جبنة لبنيتا", unitLabel: "علبة", price: 1200, keywords: ["جبنة لبنيتا", "جبن لبنيتا"] },
+
+  // --- 6. البهارات والتوابل والمطحونات ---
+  { id: "coriander_ground", name: "كزبرة مطحون", unitLabel: "كيلو", price: 3000, keywords: ["كزبرة مطحون", "كزبرة مطحونة"] },
+  { id: "coriander_grains", name: "كزبرة حبوب", unitLabel: "كيلو", price: 3000, keywords: ["كزبرة حبوب", "كزبرة حب"] },
+  { id: "pepper_ground", name: "فلفل مطحون", unitLabel: "كيلو", price: 5000, keywords: ["فلفل مطحون", "فلفل اسود مطحون"] },
+  { id: "pepper_grains", name: "فلفل حبوب", unitLabel: "كيلو", price: 5000, keywords: ["فلفل حبوب", "فلفل حب", "فلفل اسود حب"] },
+  { id: "cumin_ground", name: "كمون مطحون", unitLabel: "كيلو", price: 4000, keywords: ["كمون مطحون"] },
+  { id: "cumin_grains", name: "كمون حبوب", unitLabel: "كيلو", price: 4000, keywords: ["كمون حبوب", "كمون حب"] },
+  { id: "kabsa_spices", name: "بهارات كبسة", unitLabel: "كيلو", price: 4000, keywords: ["بهارات كبسة", "بهارات الكبسة"] },
+  { id: "mixed_cooking_spices", name: "بهارات مجموع دبيخ", unitLabel: "كيلو", price: 3000, keywords: ["بهارات مجموع دبيخ", "مجموع دبيخ", "بهارات طبيخ"] },
+  { id: "sanaani_meat_spices", name: "بهارات لحم الصنعاني من حق الحبابي", unitLabel: "كيلو", price: 5000, keywords: ["بهارات لحم الصنعاني من حق الحبابي", "بهارات لحم الصنعاني", "بهارات لحم الحبابي", "بهارات لحم"] },
+  { id: "adeni_chili", name: "بسباس عدني سلم", unitLabel: "كيلو", price: 3000, keywords: ["بسباس عدني سلم", "بسباس عدني", "بسباس سلم"] },
+  { id: "fenugreek", name: "حلبة", unitLabel: "كيلو", price: 1200, keywords: ["حلبة"] },
+  { id: "hibiscus", name: "كركديه", unitLabel: "كيلو", price: 5000, keywords: ["كركديه"] },
+  { id: "oats", name: "شوفان", unitLabel: "كيلو", price: 2000, keywords: ["شوفان"] },
+  { id: "sesame_black", name: "سمسم أسود", unitLabel: "كيلو", price: 2005, keywords: ["سمسم أسود", "سمسم اسود"] },
+  { id: "sesame_roasted", name: "سمسم محمص", unitLabel: "كيلو", price: 2005, keywords: ["سمسم محمص"] },
+  { id: "sesame_white", name: "سمسم أبيض", unitLabel: "كيلو", price: 2005, keywords: ["سمسم أبيض", "سمسم ابيض"] },
+  { id: "coconut_oily", name: "جوز الهند مزيت", unitLabel: "كيلو", price: 2005, keywords: ["جوز الهند مزيت", "جوز هند مزيت"] },
+  { id: "coconut_dry", name: "جوز الهند ناشف", unitLabel: "كيلو", price: 2000, keywords: ["جوز الهند ناشف", "جوز هند ناشف"] },
+  { id: "paprika", name: "بابريكا", unitLabel: "كيلو", price: 3000, keywords: ["بابريكا"] },
+  { id: "thyme_ground", name: "صعتر مطحون", unitLabel: "كيلو", price: 4000, keywords: ["صعتر مطحون", "زعتر مطحون", "صعتر", "زعتر"] },
+  { id: "ginger", name: "زنجبيل مطحون وحبوب", unitLabel: "كيلو", price: 4000, keywords: ["زنجبيل مطحون وحبوب", "زنجبيل مطحون", "زنجبيل حبوب", "زنجبيل"] },
+  { id: "cinnamon", name: "قرفة عيدان والمطحون", unitLabel: "كيلو", price: 4000, keywords: ["قرفة عيدان والمطحون", "قرفة عيدان", "قرفة مطحون", "قرفة"] },
+  { id: "qahata", name: "القحطة", unitLabel: "كيلو", price: 3000, keywords: ["القحطة", "قحطة"] },
+  { id: "turmeric_1", name: "كركم ذكر رقم واحد", unitLabel: "كيلو", price: 3000, keywords: ["كركم ذكر رقم واحد", "كركم ذكر", "كركم"] },
+  { id: "starch", name: "نشا", unitLabel: "كيلو", price: 600, keywords: ["نشا"] },
+  { id: "lentils_ground", name: "بلسن مطحون", unitLabel: "كيلو", price: 1000, keywords: ["بلسن مطحون"] },
+  { id: "corn_ground", name: "رومي مطحون", unitLabel: "كيلو", price: 600, keywords: ["رومي مطحون", "ذرة رومي مطحون"] },
+  { id: "millet_ground", name: "دخن مطحون", unitLabel: "كيلو", price: 700, keywords: ["دخن مطحون"] },
+  { id: "chicken_stock_muna", name: "مونة علب بهارات مرقة الدجاج", unitLabel: "علبة", price: 1400, keywords: ["مونة علب بهارات مرقة الدجاج", "بهارات مرقة الدجاج", "مرقة الدجاج مونة", "مونة مرقة الدجاج"] },
+
+  // --- 7. الشاي ---
+  { id: "tea_alkabous_quarter", name: "شاهي الكبوس ربع كيلو", unitLabel: "عبوة", price: 800, keywords: ["شاهي الكبوس ربع كيلو", "شاي الكبوس ربع كيلو", "الكبوس ربع كيلو", "شاهي الكبوس ربع"] },
+  { id: "tea_alkabous_half", name: "شاهي الكبوس نصف كيلو", unitLabel: "عبوة", price: 1600, keywords: ["شاهي الكبوس نصف كيلو", "شاي الكبوس نصف كيلو", "الكبوس نصف كيلو", "شاهي الكبوس نص"] },
+  { id: "tea_amazon_quarter", name: "شاهي أمازون ربع كيلو", unitLabel: "عبوة", price: 800, keywords: ["شاهي أمازون ربع كيلو", "شاي امازون ربع كيلو", "شاهي أمازون", "شاي أمازون"] },
 ];
 
-const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-
-const WORD_NUMBERS = [
-  { regex: /\b(?:ثلاثه\s*ارباع|تلات\s*ارباع|ثلاث\s*ارباع|تلاته\s*ارباع)\b/g, val: '0.75' },
-  { regex: /\b(?:نص|نصف|نصفي)\b/g, val: '0.5' },
-  { regex: /\b(?:ربع)\b/g, val: '0.25' },
-  { regex: /\b(?:واحد|واحده|حبه\s*واحده|كيلو\s*واحد)\b/g, val: '1' },
-  { regex: /\b(?:اثنين|اثنتين|اتنين|تنين|زوج)\b/g, val: '2' },
-  { regex: /\b(?:ثلاثه|تلاثه|ثلاث|تلات)\b/g, val: '3' },
-  { regex: /\b(?:اربعه|اربع)\b/g, val: '4' },
-  { regex: /\b(?:خمسه|خمس)\b/g, val: '5' },
-  { regex: /\b(?:سته|ست)\b/g, val: '6' },
-  { regex: /\b(?:سبعه|سبع)\b/g, val: '7' },
-  { regex: /\b(?:ثمانيه|تمنيه|ثمان|تمان)\b/g, val: '8' },
-  { regex: /\b(?:تسعه|تسع)\b/g, val: '9' },
-  { regex: /\b(?:عشره|عشر)\b/g, val: '10' }
-];
-
-function normalizeText(text = '') {
-  let out = text
-    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/ـ/g, '')
-    .toLowerCase();
-
-  for (const w of WORD_NUMBERS) {
-    out = out.replace(w.regex, ` ${w.val} `);
-  }
-
+// ==========================================
+// دوال تنظيف النص العربي واستخراج الكمية والمطابقة
+// ==========================================
+function normalizeArabic(text = "") {
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+  let out = String(text).replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)));
+  out = out
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "") // إزالة التشكيل
+    .replace(/[إأآا]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\u0600-\u06FFa-z0-9.\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return out;
 }
 
-function splitIntoChunks(rawText) {
-  // إزالة وسم البداية مع الحفاظ على بقية النص
-  const cleaned = rawText.replace(/\[hbb-req\]/gi, '\n');
+function extractQuantity(lineNormalized) {
+  // تجاهل الأرقام التي تمثل أحجام أو أوزان معروفة داخل اسم المنتج مثل 250 مل أو 900 جرام أو رقم 8
+  let cleaned = lineNormalized
+    .replace(/(?:رقم|مقاس)\s*\d+(?:\.\d+)?/g, " ")
+    .replace(/\d+(?:\.\d+)?\s*(?:جرام|جم|مل|متر|حبات)/g, " ")
+    .trim();
 
-  // تقسيم حسب الأسطر والفواصل والشرطات والرموز
-  return cleaned
-    .split(/\r?\n|,|،|;|\||•|▪|▸|►|\s+-\s+|\s+—\s+|\s+\+\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  // التعامل مع الكسور اللفظية في بداية السطر إن وُجدت
+  if (/^(?:نصف|نص)\b/.test(cleaned)) return 0.5;
+  if (/^ربع\b/.test(cleaned)) return 0.25;
+
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)/) || cleaned.match(/\b(\d+(?:\.\d+)?)\b/);
+  if (!match) return 1;
+
+  const qty = parseFloat(match[1]);
+  return Number.isFinite(qty) && qty > 0 ? qty : 1;
 }
 
-function extractQuantity(chunkNorm) {
-  // أوزان خاصة مباشرة
-  if (/(?:نص|نصف)\s*(?:كيلو|كجم|kg)/.test(chunkNorm)) return 0.5;
-  if (/ربع\s*(?:كيلو|كجم|kg)/.test(chunkNorm)) return 0.25;
+function matchProduct(rawLine) {
+  const normLine = normalizeArabic(rawLine);
+  if (!normLine) return null;
 
-  // حساب الجرامات وتحويلها إلى كيلو
-  const gramMatch = chunkNorm.match(/(\d+(?:\.\d+)?)\s*(?:جرام|غرام|جم|gr|g)\b/);
-  if (gramMatch) {
-    return parseFloat(gramMatch[1]) / 1000;
-  }
+  // إزالة الكمية من بداية السطر لتجنب تداخل رقم الكمية مع أرقام الأصناف
+  const lineWithoutLeadingQty = normLine
+    .replace(/^(?:\d+(?:\.\d+)?|نصف|نص|ربع)\s*(?:كيلو|علب|علبه|حبه|حبات|عبوه|ربطه|درزن|دبه|دبات|جالون)?\s*/g, "")
+    .trim();
 
-  // استخراج أي رقم (عشري أو صحيح) في المقطع
-  const numMatches = [...chunkNorm.matchAll(/(\d+(?:\.\d+)?)/g)];
-  if (numMatches.length > 0) {
-    // إذا كان هناك أكثر من رقم، نختار الرقم الأقرب للكمية أو الأول الواضح
-    const val = parseFloat(numMatches[0][1]);
-    if (!Number.isNaN(val) && val > 0) return val;
-  }
+  const searchTarget = lineWithoutLeadingQty || normLine;
 
-  return 1;
-}
-
-function findBestProduct(chunkNorm) {
   let bestProduct = null;
   let bestScore = 0;
 
-  for (const product of CATALOG) {
-    for (const kw of product.keywords) {
-      const kwNorm = normalizeText(kw).trim();
-      if (!kwNorm) continue;
+  for (const item of CATALOG) {
+    for (const kw of item.keywords) {
+      const normKw = normalizeArabic(kw);
+      if (!normKw) continue;
 
-      if (chunkNorm.includes(kwNorm)) {
-        // نعطي أفضلية للكلمات الأطول والأكثر تحديداً
-        const score = kwNorm.length * 10;
+      if (searchTarget.includes(normKw) || normLine.includes(normKw)) {
+        // نعطي أولوية للتطابق الأطول والأدق لمنع تداخل الأسماء المتشابهة
+        let score = normKw.length;
+        if (searchTarget === normKw) score += 20;
         if (score > bestScore) {
           bestScore = score;
-          bestProduct = product;
+          bestProduct = item;
         }
       }
     }
@@ -521,122 +204,177 @@ function findBestProduct(chunkNorm) {
   return bestProduct;
 }
 
-function parseOrderMessage(rawText) {
-  const chunks = splitIntoChunks(rawText);
-  const matched = [];
-  const unmatched = [];
-  let total = 0;
+function formatNumber(num) {
+  return Number(num).toLocaleString("en-US");
+}
 
-  for (const chunk of chunks) {
-    const norm = normalizeText(chunk);
-    // تجاهل العبارات الترحيبية أو الفارغة أو التي تحتوي أرقاماً فقط بلا اسم صنف
-    const lettersOnly = norm.replace(/[^a-z\u0621-\u064a\s]/g, '').trim();
-    if (!lettersOnly || /^(طلب|طلبيه|الطلب|السلام|مرحبا|هلا|مجموع|الاجمالي|اجمالي)$/.test(lettersOnly)) {
-      continue;
-    }
+// ==========================================
+// صياغة رسالة الرد الاحترافية للزبون
+// ==========================================
+function processOrderMessage(messageText) {
+  const rawLines = String(messageText)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.toUpperCase().startsWith("[HBB-REQ]"));
 
-    const product = findBestProduct(norm);
+  const matchedLines = [];
+  const unknownLines = [];
+  let knownTotal = 0;
+
+  for (const line of rawLines) {
+    // تجاهل أسطر العناوين أو الفواصل إن وجدت
+    if (/^[-=*_]{3,}$/.test(line)) continue;
+
+    const normLine = normalizeArabic(line);
+    const qty = extractQuantity(normLine);
+    const product = matchProduct(line);
+
     if (product) {
-      const qty = extractQuantity(norm);
-      const lineTotal = Math.round(product.price * qty);
-      total += lineTotal;
-
-      matched.push({
-        name: product.name,
-        qty,
-        unit: product.unit,
-        unitPrice: product.price,
-        lineTotal,
-        unpriced: product.price === 0
-      });
+      const subtotal = Math.round(qty * product.price);
+      knownTotal += subtotal;
+      matchedLines.push(
+        `✅ *${product.name}*\n   └ الكمية: ${qty} ${product.unitLabel} × ${formatNumber(product.price)} = *${formatNumber(subtotal)} ريال*`
+      );
     } else {
-      unmatched.push(chunk);
+      unknownLines.push(`🔸 ${line}`);
     }
   }
 
-  return { matched, unmatched, total };
+  const header =
+    `✨ *أهلاً بك في الحبابي للبهارات والمواد الغذائية* ✨\n` +
+    `تم استلام طلبك بنجاح، وإليك تفاصيل الفاتورة:\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n`;
+
+  const footer =
+    `\n━━━━━━━━━━━━━━━━━━━━\n` +
+    `🙏 شكراً لثقتكم بـ *الحبابي*.. نسعد بخدمتكم دائماً!`;
+
+  // الحالة 1: وجود أصناف مسجلة وأصناف غير مسجلة معاً
+  if (matchedLines.length > 0 && unknownLines.length > 0) {
+    return (
+      header +
+      `🛒 *الأصناف المتوفرة والمُسعّرة:*\n\n` +
+      matchedLines.join("\n\n") +
+      `\n\n💰 *إجمالي الأصناف المتوفرة:* *${formatNumber(knownTotal)} ريال*\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n` +
+      `⏳ *أصناف إضافية قيد التسعير:*\n` +
+      unknownLines.join("\n") +
+      `\n\n💬 _ملاحظة: هذه الأصناف غير مدرجة حالياً في القائمة الآلية، وسيتم الرد عليك بأسعارها وتأكيد توفرها فور اتصالنا بالإنترنت بإذن الله._` +
+      footer
+    );
+  }
+
+  // الحالة 2: جميع الأصناف المطلوبة مسجلة ومعروفة
+  if (matchedLines.length > 0) {
+    return (
+      header +
+      `🛒 *تفاصيل الطلب:*\n\n` +
+      matchedLines.join("\n\n") +
+      `\n\n💰 *المجموع الإجمالي:* *${formatNumber(knownTotal)} ريال*` +
+      footer
+    );
+  }
+
+  // الحالة 3: جميع الأصناف المطلوبة غير موجودة في القائمة الآلية
+  if (unknownLines.length > 0) {
+    return (
+      header +
+      `⏳ *الأصناف المطلوبة قيد المراجعة والتسعير:*\n` +
+      unknownLines.join("\n") +
+      `\n\n💬 _هذه الأصناف غير مدرجة حالياً في القائمة الآلية، وسيتم الرد عليك بأسعارها وتفاصيلها فور اتصالنا بالإنترنت بإذن الله._` +
+      footer
+    );
+  }
+
+  // الحالة 4: رسالة فارغة بعد الوسم
+  return (
+    `✨ *أهلاً بك في الحبابي للبهارات والمواد الغذائية* ✨\n` +
+    `يرجى كتابة الأصناف والكميات المطلوبة أسفل رمز الطلب وسنقوم بخدمتك فوراً.`
+  );
 }
 
-async function sendUltraMsgReply(to, body) {
-  if (!ULTRAMSG_INSTANCE_ID || !ULTRAMSG_TOKEN || !to) {
-    console.warn('Missing ULTRAMSG_INSTANCE_ID, ULTRAMSG_TOKEN, or sender.');
+// ==========================================
+// استقبال وإرسال رسائل UltraMsg Webhook
+// ==========================================
+function extractIncomingPayload(reqBody) {
+  const data = reqBody?.data || reqBody || {};
+  const body =
+    data.body ??
+    data.text ??
+    data.message ??
+    reqBody?.body ??
+    reqBody?.text ??
+    "";
+  const from =
+    data.from ??
+    data.chatId ??
+    data.sender ??
+    reqBody?.from ??
+    reqBody?.chatId ??
+    "";
+  const fromMe = Boolean(data.fromMe ?? reqBody?.fromMe ?? false);
+
+  return { body: String(body), from: String(from), fromMe };
+}
+
+async function sendWhatsAppMessage(to, message) {
+  if (!TOKEN) {
+    console.error("Missing ULTRAMSG_TOKEN environment variable");
     return;
   }
 
-  const url = `https://api.ultramsg.com/${ULTRAMSG_INSTANCE_ID}/messages/chat`;
+  const cleanTo = String(to).trim();
+  if (!cleanTo) {
+    console.error("Missing recipient phone/chatId");
+    return;
+  }
+
+  const url = `https://api.ultramsg.com/${INSTANCE_ID}/messages/chat`;
   const params = new URLSearchParams({
-    token: ULTRAMSG_TOKEN,
-    to,
-    body
+    token: TOKEN,
+    to: cleanTo,
+    body: message,
   });
 
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params.toString()
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params.toString(),
   });
 
-  if (!resp.ok) {
-    const errText = await resp.text();
-    console.error('UltraMsg send error:', errText);
+  const resultText = await response.text();
+  if (!response.ok) {
+    console.error("UltraMsg API error:", response.status, resultText);
+  } else {
+    console.log("UltraMsg reply sent:", resultText);
   }
 }
 
-app.get('/', (req, res) => {
-  res.send('Hababi Bot is running on Railway');
+app.get("/", (_req, res) => {
+  res.status(200).send("hababi-bot is running with 107 catalog items");
 });
 
-app.post('/webhook', async (req, res) => {
-  const data = req.body?.data || req.body || {};
-  const bodyText = (data.body || req.body?.body || '').trim();
-  const fromMe = data.fromMe === true || req.body?.fromMe === true;
-  const sender = data.from || req.body?.from || '';
+app.post("/webhook", async (req, res) => {
+  try {
+    const { body, from, fromMe } = extractIncomingPayload(req.body);
+    console.log("Incoming webhook:", { from, fromMe, body });
 
-  if (!bodyText || fromMe) {
-    return res.status(200).json({ ok: true, ignored: true });
-  }
-
-  if (bodyText.startsWith('[HBB-REQ]')) {
-    const { matched, unmatched, total } = parseOrderMessage(bodyText);
-
-    if (matched.length === 0) {
-      const fallbackReply =
-        'وصل طلبك إلى الحبابي للبهارات، لكن لم أتمكن من مطابقة الأصناف تلقائياً. يرجى مراجعة أسماء الأصناف والكميات.';
-      await sendUltraMsgReply(sender, fallbackReply);
-      return res.status(200).json({ ok: true, reply: fallbackReply });
+    if (fromMe) {
+      return res.status(200).send("Ignored outgoing message");
     }
 
-    const lines = matched.map((item) => {
-      if (item.unpriced) {
-        return `• ${item.name} (${item.qty} ${item.unit}): بانتظار تحديد السعر`;
-      }
-      return `• ${item.name} (${item.qty} ${item.unit}): ${item.lineTotal}`;
-    });
-
-    if (unmatched.length > 0) {
-      lines.push('');
-      lines.push('أصناف/ملاحظات تحتاج مراجعة:');
-      for (const u of unmatched) {
-        lines.push(`- ${u}`);
-      }
+    if (!body.includes("[HBB-REQ]")) {
+      return res.status(200).send("Ignored non-order message");
     }
 
-    lines.push('');
-    lines.push(`المجموع الإجمالي: ${total}`);
+    const replyText = processOrderMessage(body);
+    await sendWhatsAppMessage(from, replyText);
 
-    const replyMessage = lines.join('\n');
-    await sendUltraMsgReply(sender, replyMessage);
-
-    return res.status(200).json({
-      ok: true,
-      total,
-      matchedCount: matched.length,
-      unmatchedCount: unmatched.length,
-      reply: replyMessage
-    });
+    return res.status(200).send("OK");
+  } catch (err) {
+    console.error("Webhook handler error:", err);
+    return res.status(500).send("Internal Server Error");
   }
-
-  return res.status(200).json({ ok: true });
 });
 
 app.listen(PORT, () => {

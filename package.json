@@ -1,0 +1,12 @@
+{
+  "name": "hababi-bot",
+  "version": "1.0.0",
+  "description": "WhatsApp order bot for Hababi spices",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
